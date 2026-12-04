@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shawn Michael — Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,600;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #070308;
+      --red: #b91c1c;
+      --red-bright: #e11d2e;
+      --red-line: rgba(225, 29, 46, 0.52);
+      --text: #f5f5f7;
+      --muted: #d4d4dc;
+      --panel: transparent;
+      --border: rgba(255, 255, 255, 0.16);
+      --shadow-text: 0 2px 16px rgba(0, 0, 0, 0.92), 0 1px 4px rgba(0, 0, 0, 0.85);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      overscroll-behavior: none;
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(225, 29, 46, 0.45) transparent;
+    }
+
+    html::-webkit-scrollbar { width: 5px; }
+    html::-webkit-scrollbar-track { background: transparent; }
+    html::-webkit-scrollbar-thumb { background: rgba(225, 29, 46, 0.45); border-radius: 999px; }
+
+    body {
+      background-color: var(--bg);
+      overflow-x: clip;
+      overscroll-behavior: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Fixed scroll-driven animation canvas */
+    #canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100lvh; /* stable height: ignores mobile address-bar resizing */
+      transform: translateZ(0);
+      display: block;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      text-shadow: var(--shadow-text);
+    }
+
+    .container { width: min(1200px, calc(100% - 48px)); margin: 0 auto; }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+    /* ================= NAVBAR ================= */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: transparent;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .navbar-inner {
+      height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    .menu-toggle {
+      display: none;
+      width: 38px;
+      height: 38px;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .mobile-menu {
+      display: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(7, 3, 8, 0.45);
+      padding: 14px 24px 18px;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .mobile-menu.open { display: flex; }
+
+    .mobile-menu a {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #e4e4e7;
+      text-decoration: none;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .mobile-menu a:last-child { border-bottom: none; }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--red-bright);
+    }
+
+    .brand-text { display: flex; flex-direction: column; line-height: 1.05; }
+
+    .brand-name {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .brand-sub {
+      font-size: 8px;
+      letter-spacing: 0.28em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 28px; }
+
+    .nav-links a {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #d4d4d8;
+      text-decoration: none;
+      padding-bottom: 4px;
+      border-bottom: 1.5px solid transparent;
+      transition: color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active { color: #ffffff; border-bottom-color: var(--red-bright); }
+
+    .btn-red {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      background: var(--red);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+    .btn-red:hover { background: var(--red-bright); transform: translateY(-1px); }
+
+    /* ================= SECTION DIVIDER ================= */
+    .angled-divider { position: relative; height: 18px; margin-bottom: 34px; }
+
+    .angled-divider::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-top: 1px solid var(--red-line);
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .angled-divider::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 60px;
+      height: 1px;
+      background: var(--red-bright);
+    }
+
+    /* ================= HERO SECTION ================= */
+    .hero {
+      min-height: calc(100svh - 74px);
+      display: flex;
+      align-items: center;
+      padding: 36px 0 60px;
+    }
+
+    .hero-frame {
+      width: 100%;
+      position: relative;
+      padding: 44px 42px;
+      display: grid;
+      grid-template-columns: minmax(300px, 460px) 1fr;
+      align-items: center;
+      gap: 40px;
+      border-left: 1px solid var(--red-line);
+      border-top: 1px solid var(--red-line);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      background: transparent;
+    }
+
+    .hero-frame::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      right: 0;
+      width: 120px;
+      height: 1px;
+      background: var(--red-line);
+    }
+
+    .hero-eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: clamp(46px, 6vw, 76px);
+      font-weight: 700;
+      line-height: 0.96;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .hero-role {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: clamp(24px, 3vw, 38px);
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--red-bright);
+      margin-bottom: 20px;
+    }
+
+    .hero-role em {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 1.12em;
+    }
+
+    .hero-tagline {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #ffffff;
+      margin-bottom: 14px;
+    }
+
+    .hero-tagline em {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      color: var(--red-bright);
+      font-size: 1.18em;
+    }
+
+    .hero-bio {
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--muted);
+      max-width: 340px;
+      margin-bottom: 26px;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .hero-cta-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--red-bright);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s ease;
+    }
+    .hero-cta:hover .hero-cta-circle { transform: translateX(4px); }
+
+    .hero-portrait-window { min-height: 400px; }
+
+    /* ================= SECTION HEADERS ================= */
+    .section {
+      min-height: 92vh;
+      display: flex;
+      align-items: center;
+      padding: 80px 0;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      margin-bottom: 36px;
+    }
+
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--red-bright);
+      margin-bottom: 8px;
+    }
+
+    .section-heading {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: clamp(28px, 3.6vw, 42px);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+    }
+
+    .section-heading em {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      color: var(--red-bright);
+      font-size: 1.12em;
+    }
+
+    .services-intro { max-width: 360px; font-size: 12px; line-height: 1.6; color: var(--muted); }
+
+    .services-intro-line { margin-top: 10px; display: flex; align-items: center; gap: 8px; }
+    .services-intro-line span:first-child { flex: 1; height: 1px; background: var(--red-line); }
+    .services-intro-line span:last-child { color: var(--red-bright); font-size: 12px; }
+
+    /* ================= MY SERVICES (01-06) ================= */
+    .services-panel {
+      background: transparent;
+      border: 1px solid var(--border);
+      padding: 36px 32px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 36px 32px;
+    }
+
+    .service-item {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      padding-right: 16px;
+      border-right: 1px solid rgba(225, 29, 46, 0.22);
+    }
+
+    .service-item:nth-child(3n) { border-right: none; padding-right: 0; }
+
+    .service-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #f4f4f5;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+
+    .service-num {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--red-bright);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .service-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .service-desc { font-size: 12px; line-height: 1.55; color: var(--muted); }
+
+    /* ================= FEATURED PROJECTS ================= */
+    .view-all {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #e4e4e7;
+      text-decoration: none;
+      transition: color 0.25s ease;
+    }
+    .view-all span:last-child { color: var(--red-bright); }
+    .view-all:hover { color: var(--red-bright); }
+
+    .projects-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+
+    .project-card {
+      position: relative;
+      background: transparent;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+
+    .project-card::before,
+    .project-card::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: var(--red-bright);
+      border-style: solid;
+      pointer-events: none;
+    }
+
+    .project-card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+    .project-card::after { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+
+    .project-card:hover { transform: translateY(-6px); border-color: var(--red-line); }
+
+    .project-preview {
+      height: 156px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      background: transparent;
+    }
+
+    .project-preview-tag {
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--red-bright);
+      font-weight: 700;
+    }
+
+    .project-preview-label {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: #ffffff;
+    }
+
+    .project-body { padding: 16px 18px 20px; background: transparent; flex: 1; }
+
+    .project-name {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .project-desc { font-size: 11px; line-height: 1.5; color: var(--muted); }
+
+    /* ================= ABOUT ME & SKILLS ================= */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1.05fr minmax(250px, 0.9fr) 1fr;
+      gap: 32px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .about-card { background: transparent; border: 1px solid var(--border); padding: 32px; }
+
+    .about-bio { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 18px 0 24px; }
+
+    .about-meta {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #e4e4e7;
+      margin-bottom: 18px;
+    }
+    .about-meta span { color: var(--red-bright); font-weight: 700; }
+
+    .about-sig {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-size: 28px;
+      color: #ffffff;
+    }
+
+    .about-center-frame {
+      min-height: 360px;
+      position: relative;
+      border-top: 1px solid rgba(225, 29, 46, 0.35);
+      border-bottom: 1px solid rgba(225, 29, 46, 0.35);
+      pointer-events: none;
+    }
+
+    .about-center-frame::before,
+    .about-center-frame::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-color: var(--red-bright);
+      border-style: solid;
+    }
+
+    .about-center-frame::before { top: -1px; left: 0; border-width: 2px 0 0 2px; }
+    .about-center-frame::after { bottom: -1px; right: 0; border-width: 0 2px 2px 0; }
+
+    .skills-card { background: transparent; border: 1px solid var(--border); padding: 32px; }
+
+    .skill-row { margin-bottom: 20px; }
+    .skill-row:last-of-type { margin-bottom: 28px; }
+
+    .skill-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .skill-track { height: 4px; background: rgba(255, 255, 255, 0.14); position: relative; overflow: hidden; }
+
+    .skill-fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--red) 0%, var(--red-bright) 100%);
+      transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .skills-card.is-visible .skill-fill { width: var(--target-width); }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+    .btn-outline:hover { border-color: var(--red-bright); background: rgba(225, 29, 46, 0.14); }
+
+    /* ================= CTA BANNER & FOOTER ================= */
+    .contact-wrap {
+      min-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding-top: 220px;
+    }
+
+    .cta-banner {
+      background: rgba(140, 12, 24, 0.18);
+      border-top: 1px solid rgba(225, 29, 46, 0.55);
+      border-bottom: 1px solid rgba(225, 29, 46, 0.35);
+      padding: 26px 0;
+    }
+
+    .cta-inner {
+      display: grid;
+      grid-template-columns: 1.05fr 1.1fr auto;
+      gap: 20px 32px;
+      align-items: center;
+    }
+
+    .cta-eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.78);
+      margin-bottom: 8px;
+    }
+
+    .cta-heading {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: clamp(26px, 3vw, 34px);
+      font-weight: 700;
+      line-height: 1.1;
+      color: #ffffff;
+    }
+
+    .cta-copy { font-size: 12px; line-height: 1.6; color: rgba(255, 255, 255, 0.86); margin-bottom: 14px; }
+
+    .cta-contacts { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 11px; color: #ffffff; }
+
+    .cta-contacts a {
+      color: #ffffff;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+      padding-bottom: 2px;
+      transition: border-color 0.2s ease;
+    }
+    .cta-contacts a:hover { border-bottom-color: #ffffff; }
+
+    .btn-cta-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 24px;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .btn-cta-outline:hover { background: #ffffff; color: #7a0c16; }
+
+    .footer { background: transparent; border-top: 1px solid rgba(255, 255, 255, 0.08); padding: 18px 0; }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 1024px) {
+      .hero-frame { grid-template-columns: 1fr; padding: 32px 24px; }
+      .hero-portrait-window { min-height: 180px; }
+      .services-panel { grid-template-columns: repeat(2, 1fr); }
+      .service-item:nth-child(3n) { border-right: 1px solid rgba(225, 29, 46, 0.22); padding-right: 16px; }
+      .service-item:nth-child(2n) { border-right: none; padding-right: 0; }
+      .projects-grid { grid-template-columns: repeat(2, 1fr); }
+      .about-grid, .cta-inner { grid-template-columns: 1fr; }
+      .about-center-frame { min-height: 220px; }
+    }
+
+    @media (max-width: 768px) {
+      .container { width: calc(100% - 32px); }
+      main { text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9), 0 1px 3px rgba(0, 0, 0, 0.8); }
+      .navbar { background: rgba(7, 3, 8, 0.72); }
+      .navbar-inner { height: 64px; }
+      .nav-links { display: none; }
+      .menu-toggle { display: inline-flex; }
+      .btn-red { padding: 9px 12px; font-size: 9px; }
+      .hero { min-height: calc(100svh - 64px); padding: 20px 0 36px; }
+      .hero-frame { padding: 26px 18px; gap: 20px; }
+      .hero-title { font-size: clamp(36px, 11vw, 52px); }
+      .hero-role { font-size: clamp(20px, 6.5vw, 28px); margin-bottom: 14px; }
+      .hero-portrait-window { min-height: 150px; }
+      .section { min-height: auto; padding: 56px 0; }
+      .section-head, .footer-inner { flex-direction: column; align-items: flex-start; gap: 14px; }
+      .services-panel, .projects-grid { grid-template-columns: 1fr; }
+      .services-panel { padding: 24px 18px; gap: 22px; }
+
+      .service-item,
+      .service-item:nth-child(3n),
+      .service-item:nth-child(2n) {
+        border-right: none;
+        padding-right: 0;
+        padding-bottom: 18px;
+        border-bottom: 1px solid rgba(225, 29, 46, 0.18);
+      }
+
+      .service-item:last-child { border-bottom: none; padding-bottom: 0; }
+      .project-preview { height: 120px; }
+      .about-card, .skills-card { padding: 24px 18px; }
+      .about-center-frame { min-height: 240px; }
+      .contact-wrap { min-height: 60svh; padding-top: 90px; }
+      .cta-contacts { gap: 8px 14px; }
+      .btn-cta-outline { width: 100%; justify-content: center; }
+    }
+
+    @media (min-width: 769px) {
+      .mobile-menu { display: none !important; }
+    }
+
+    html { -webkit-tap-highlight-color: transparent; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+
+  <main>
+    <!-- NAVBAR -->
+    <header class="navbar">
+      <div class="container navbar-inner">
+        <a href="#home" class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 19V5l8 6 8-6v14" />
+              <path d="M4 19l8-4 8 4" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">SHAWN</span>
+            <span class="brand-sub">PORTFOLIO</span>
+          </span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary Navigation">
+          <a href="#home" class="active">HOME</a>
+          <a href="#about">ABOUT</a>
+          <a href="#projects">PROJECTS</a>
+          <a href="#skills">SKILLS</a>
+          <a href="#contact">CONTACT</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="#contact" class="btn-red">LET'S TALK ↗</a>
+          <button
+            type="button"
+            class="menu-toggle"
+            id="menuToggle"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="mobileMenu"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile Navigation">
+        <a href="#home">HOME</a>
+        <a href="#services">SERVICES</a>
+        <a href="#projects">PROJECTS</a>
+        <a href="#about">ABOUT</a>
+        <a href="#skills">SKILLS</a>
+        <a href="#contact">CONTACT</a>
+      </nav>
+    </header>
+
+    <!-- SECTION 1: HERO -->
+    <section class="hero container" id="home">
+      <div class="hero-frame">
+        <div>
+          <div class="hero-eyebrow">CREATIVE PORTFOLIO</div>
+          <h1 class="hero-title">SHAWN<br />MICHAEL</h1>
+          <div class="hero-role">WEB <em>DESIGNER</em></div>
+          <div class="hero-tagline">
+            TURNING IDEAS INTO <em>DIGITAL EXPERIENCES.</em>
+          </div>
+          <p class="hero-bio">
+            I create modern, user-centered websites that combine creativity, aesthetics and
+            performance.
+          </p>
+          <a href="#projects" class="hero-cta">
+            <span class="hero-cta-circle" aria-hidden="true">→</span>
+            <span>VIEW MY WORK</span>
+          </a>
+        </div>
+
+        <div class="hero-portrait-window" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: MY SERVICES -->
+    <section class="section container reveal" id="services">
+      <div style="width: 100%;">
+        <div class="angled-divider"></div>
+
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">WHAT I DO</div>
+            <h2 class="section-heading">MY SERVICES</h2>
+          </div>
+
+          <div class="services-intro">
+            <p>
+              I offer a range of creative services to help bring your ideas to life with clean,
+              modern, and impactful designs.
+            </p>
+            <div class="services-intro-line" aria-hidden="true">
+              <span></span>
+              <span>✦</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="services-panel">
+          <div class="service-item">
+            <span class="service-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 19l7-7 3 3-7 7-3-3z" />
+                <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
+              </svg>
+            </span>
+            <div>
+              <div class="service-num">01</div>
+              <div class="service-title">ILLUSTRATION</div>
+              <p class="service-desc">Unique artwork that brings creative ideas to life.</p>
+            </div>
+          </div>
+
+          <div class="service-item">
+            <span class="service-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <path d="M8 21h8M12 17v4" />
+              </svg>
+            </span>
+            <div>
+              <div class="service-num">02</div>
+              <div class="service-title">WEB DESIGN</div>
+              <p class="service-desc">Modern, visually striking websites built around your brand.</p>
+            </div>
+          </div>
+
+          <div class="service-item">
+            <span class="service-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <path d="m21 15-5-5L5 21" />
+              </svg>
+            </span>
+            <div>
+              <div class="service-num">03</div>
+              <div class="service-title">GRAPHIC DESIGN</div>
+              <p class="service-desc">Bold visuals and creative graphics that capture attention.</p>
+            </div>
+          </div>
+
+          <div class="service-item">
+            <span class="service-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 4l-4 16" />
+              </svg>
+            </span>
+            <div>
+              <div class="service-num">04</div>
+              <div class="service-title">UI/UX DESIGN</div>
+              <p class="service-desc">Intuitive interfaces designed for seamless user experiences.</p>
+            </div>
+          </div>
+
+          <div class="service-item">
+            <span class="service-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+            </span>
+            <div>
+              <div class="service-num">05</div>
+              <div class="service-title">BRANDING</div>
+              <p class="service-desc">Memorable visual identities that make brands stand out.</p>
+            </div>
+          </div>
+
+          <div class="service-item">
+            <span class="service-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+                <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+                <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+                <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6Z" />
+              </svg>
+            </span>
+            <div>
+              <div class="service-num">06</div>
+              <div class="service-title">DIGITAL ART</div>
+              <p class="service-desc">Imaginative digital artwork with a distinctive visual style.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: FEATURED PROJECTS -->
+    <section class="section container reveal" id="projects">
+      <div style="width: 100%;">
+        <div class="angled-divider"></div>
+
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">SELECTED WORKS</div>
+            <h2 class="section-heading">FEATURED PROJECTS</h2>
+          </div>
+
+          <a href="#contact" class="view-all">
+            <span>VIEW ALL WORKS</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        <div class="projects-grid">
+          <article class="project-card">
+            <div class="project-preview">
+              <span class="project-preview-tag">01 / E-COMMERCE</span>
+              <div class="project-preview-label">VELOCE<br />BIKES</div>
+            </div>
+            <div class="project-body">
+              <h3 class="project-name">VELOCE BIKES</h3>
+              <p class="project-desc">Dark visuals, bold motion, and cinematic product storytelling.</p>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <div class="project-preview">
+              <span class="project-preview-tag">02 / ARCHITECTURE</span>
+              <div class="project-preview-label">WOODCRAFT<br />STUDIO</div>
+            </div>
+            <div class="project-body">
+              <h3 class="project-name">WOODCRAFT</h3>
+              <p class="project-desc">Warm editorial furniture showcase with clean tactile layout.</p>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <div class="project-preview">
+              <span class="project-preview-tag">03 / EDITORIAL</span>
+              <div class="project-preview-label">URBANIC<br />MAGAZINE</div>
+            </div>
+            <div class="project-body">
+              <h3 class="project-name">URBANIC</h3>
+              <p class="project-desc">Vibrant fashion typography and dynamic editorial compositions.</p>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <div class="project-preview">
+              <span class="project-preview-tag">04 / INTERACTIVE</span>
+              <div class="project-preview-label">AETHER<br />EXPERIENCE</div>
+            </div>
+            <div class="project-body">
+              <h3 class="project-name">AETHER STUDIO</h3>
+              <p class="project-desc">Dark aesthetic, intense contrast, and smooth scroll choreography.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: ABOUT ME & SKILLS -->
+    <section class="section container reveal" id="about">
+      <div class="about-grid">
+        <div class="about-card">
+          <div class="eyebrow">ABOUT ME</div>
+          <h2 class="section-heading">
+            CREATIVE MIND BEHIND<br /><em>DIGITAL EXPERIENCES.</em>
+          </h2>
+          <p class="about-bio">
+            I'm Shawn Michael, a creative website and UI/UX designer passionate about clean design,
+            bold visuals and meaningful digital experiences. I turn ideas into modern websites that
+            feel unique, engaging and impactful.
+          </p>
+          <div class="about-meta">
+            <span>GULBERG UNIVERSITY</span> · LAHORE, PAKISTAN
+          </div>
+          <div class="about-sig">Shawn Michael</div>
+        </div>
+
+        <div class="about-center-frame" aria-hidden="true"></div>
+
+        <div class="skills-card reveal" id="skills">
+          <div class="skill-row">
+            <div class="skill-head"><span>WEB DESIGN</span><span>95%</span></div>
+            <div class="skill-track"><div class="skill-fill" style="--target-width: 95%;"></div></div>
+          </div>
+
+          <div class="skill-row">
+            <div class="skill-head"><span>UI/UX DESIGN</span><span>90%</span></div>
+            <div class="skill-track"><div class="skill-fill" style="--target-width: 90%;"></div></div>
+          </div>
+
+          <div class="skill-row">
+            <div class="skill-head"><span>BRANDING</span><span>85%</span></div>
+            <div class="skill-track"><div class="skill-fill" style="--target-width: 85%;"></div></div>
+          </div>
+
+          <div class="skill-row">
+            <div class="skill-head"><span>DEVELOPMENT</span><span>80%</span></div>
+            <div class="skill-track"><div class="skill-fill" style="--target-width: 80%;"></div></div>
+          </div>
+
+          <a href="#contact" class="btn-outline">
+            <span>DOWNLOAD RESUME</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: LET'S WORK TOGETHER + FOOTER -->
+    <section class="contact-wrap reveal" id="contact">
+      <div class="cta-banner">
+        <div class="container cta-inner">
+          <div>
+            <div class="cta-eyebrow">LET'S WORK TOGETHER</div>
+            <h2 class="cta-heading">HAVE A PROJECT<br />IN MIND?</h2>
+          </div>
+
+          <div>
+            <p class="cta-copy">
+              I'm always open to new ideas and exciting collaborations. Let's create something
+              amazing together.
+            </p>
+            <div class="cta-contacts">
+              <a href="mailto:digifrontdoor7@gmail.com">digifrontdoor7@gmail.com</a>
+              <a href="https://www.instagram.com/brayyan_x_/" target="_blank" rel="noopener noreferrer">@brayyan_x_</a>
+              <a href="tel:+923254431144">+923254431144</a>
+              <span>Lahore, Pakistan</span>
+            </div>
+          </div>
+
+          <div>
+            <a href="mailto:digifrontdoor7@gmail.com" class="btn-cta-outline">GET IN TOUCH →</a>
+          </div>
+        </div>
+      </div>
+
+      <footer class="footer">
+        <div class="container footer-inner">
+          <a href="#home" class="brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 19V5l8 6 8-6v14" />
+                <path d="M4 19l8-4 8 4" />
+              </svg>
+            </span>
+            <span class="brand-text">
+              <span class="brand-name">SHAWN</span>
+              <span class="brand-sub">PORTFOLIO</span>
+            </span>
+          </a>
+
+          <div>© 2026 Shawn Michael. All rights reserved.</div>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      /* ---------- DEVICE PROFILE ----------
+         Phones get a lighter frame set (95 frames @ 448px) because every decoded frame
+         lives in RAM (~width*height*4 bytes). Desktop gets all 190 frames @ 640px. */
+      const isMobile = window.matchMedia("(max-width: 768px), (pointer: coarse)").matches;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // Frame data lives in its own file; each device downloads only its own set.
+      const DATA_FILE = isMobile ? "frames-mobile.js" : "frames-desktop.js";
+      const POSTER = "data:image/jpeg;base64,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";
+      let FRAME_DATA = null;
+      const FRAME_COUNT = isMobile ? 95 : 190;
+      const DAMPING = reduced ? 1000 : isMobile ? 16 : 12; // higher = snappier
+      const MAX_DPR = isMobile ? 1.5 : 2;
+      const CONCURRENCY = isMobile ? 4 : 8;
+      const BG = "7,3,8"; // matches --bg (#070308)
+
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
+
+      const frames = new Array(FRAME_COUNT).fill(null);
+      const ready = new Array(FRAME_COUNT).fill(false);
+
+      let vw = 0, vh = 0, dpr = 1;
+      let maxScroll = 0;
+      let sectionTops = [];
+      let progress = 0, targetFrame = 0, currentFrame = 0, lastDrawnFrame = -1;
+      let lastTime = performance.now();
+      let dirty = true, running = false;
+      let coverMode = false;
+
+      const smooth = (a, b, x) => {
+        const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+        return t * t * (3 - 2 * t);
+      };
+
+      /* ---------- SIZING ----------
+         The canvas is 100lvh tall, so showing/hiding the mobile address bar never
+         changes its size (that used to reallocate the canvas mid-scroll = jank). */
+      function resize() {
+        const r = canvas.getBoundingClientRect();
+        const nw = Math.round(r.width), nh = Math.round(r.height);
+        if (canvas.width && nw === vw && nh === vh) return;
+        vw = nw; vh = nh;
+        dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+        canvas.width = Math.round(vw * dpr);
+        canvas.height = Math.round(vh * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = isMobile ? "medium" : "high";
+        coverMode = vw / vh < 0.9;
+        measure();
+        dirty = true;
+        kick();
+      }
+
+      // Cached layout numbers so the scroll path never forces layout
+      function measure() {
+        maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+        sectionTops = Array.from(document.querySelectorAll("section[id]")).map((s) => ({
+          id: s.id === "services" ? "home" : s.id,
+          top: s.offsetTop,
+        }));
+        dirty = true;
+      }
+
+      const getProgress = () => Math.min(1, Math.max(0, window.scrollY / maxScroll));
+
+      function findNearestReady(index) {
+        if (ready[index]) return index;
+        for (let o = 1; o < FRAME_COUNT; o++) {
+          if (index - o >= 0 && ready[index - o]) return index - o;
+          if (index + o < FRAME_COUNT && ready[index + o]) return index + o;
+        }
+        return -1;
+      }
+
+      /* Portrait screens: cover. Landscape: full height, parked right, soft edges. */
+      function getRect(img) {
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        if (!iw || !ih) return null;
+        if (coverMode) {
+          const s = Math.max(vw / iw, vh / ih);
+          const w = iw * s, h = ih * s;
+          return { x: (vw - w) / 2, y: (vh - h) / 2, w, h, fade: false };
+        }
+        const s = vh / ih;
+        const w = iw * s, h = ih * s;
+        const cx = vw > 1024 ? vw * 0.7 : vw * 0.5;
+        return { x: cx - w / 2, y: 0, w, h, fade: true };
+      }
+
+      function drawImage(img, alpha) {
+        const r = getRect(img);
+        if (!r) return null;
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(img, r.x, r.y, r.w, r.h);
+        return r;
+      }
+
+      function renderFrame(pos) {
+        const clamped = Math.min(FRAME_COUNT - 1, Math.max(0, pos));
+        const a = Math.floor(clamped);
+        const b = Math.min(FRAME_COUNT - 1, a + 1);
+        const frac = clamped - a;
+
+        const ra = findNearestReady(a);
+        if (ra === -1) return false;
+
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = `rgb(${BG})`;
+        ctx.fillRect(0, 0, vw, vh);
+
+        const rect = drawImage(frames[ra], 1);
+        // cross-fade to the next frame: this is what keeps motion buttery
+        if (frac > 0.01 && b !== a && ready[b] && ra === a) drawImage(frames[b], frac);
+        ctx.globalAlpha = 1;
+
+        if (rect && rect.fade) {
+          const f = Math.min(160, rect.w * 0.32);
+          const l = ctx.createLinearGradient(rect.x, 0, rect.x + f, 0);
+          l.addColorStop(0, `rgba(${BG},1)`); l.addColorStop(1, `rgba(${BG},0)`);
+          ctx.fillStyle = l; ctx.fillRect(rect.x - 1, 0, f + 1, vh);
+          const rx = rect.x + rect.w;
+          const r2 = ctx.createLinearGradient(rx - f, 0, rx, 0);
+          r2.addColorStop(0, `rgba(${BG},0)`); r2.addColorStop(1, `rgba(${BG},1)`);
+          ctx.fillStyle = r2; ctx.fillRect(rx - f, 0, f + 1, vh);
+        }
+
+        // scrim keeps text readable; stronger on phones where text overlaps the face
+        const base = coverMode ? 0.3 : 0.12;
+        const peak = coverMode ? 0.32 : 0.38;
+        const dim = base + peak * smooth(0.1, 0.22, progress) * (1 - smooth(0.9, 0.98, progress));
+        ctx.fillStyle = `rgba(${BG},${dim.toFixed(3)})`;
+        ctx.fillRect(0, 0, vw, vh);
+        return true;
+      }
+
+      /* ---------- RENDER LOOP (on demand) ----------
+         Runs only while scrolling/easing, then goes idle: no battery drain on phones. */
+      let navTick = 0;
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        progress = getProgress();
+        targetFrame = progress * (FRAME_COUNT - 1);
+
+        const diff = targetFrame - currentFrame;
+        let animating = false;
+        if (Math.abs(diff) > 0.0005) {
+          currentFrame += diff * (1 - Math.exp(-DAMPING * dt));
+          if (Math.abs(targetFrame - currentFrame) <= 0.0005) currentFrame = targetFrame;
+          else animating = true;
+          dirty = true;
+        }
+
+        if (dirty || Math.abs(currentFrame - lastDrawnFrame) > 0.0005) {
+          if (renderFrame(currentFrame)) {
+            lastDrawnFrame = currentFrame;
+            dirty = false;
+          } else {
+            running = false; // no frame yet; markReady() will restart the loop
+            return;
+          }
+        }
+
+        if (now - navTick > 120) { navTick = now; updateNav(); }
+
+        if (animating || dirty) requestAnimationFrame(tick);
+        else running = false;
+      }
+
+      function kick() {
+        if (running) return;
+        running = true;
+        lastTime = performance.now();
+        requestAnimationFrame(tick);
+      }
+
+      /* ---------- FRAME LOADING ---------- */
+      function loadOrder() {
+        const order = [], seen = new Set();
+        const add = (i) => { if (i >= 0 && i < FRAME_COUNT && !seen.has(i)) { seen.add(i); order.push(i); } };
+        add(0); add(FRAME_COUNT - 1);
+        for (const step of [16, 8, 4, 2, 1]) for (let i = 0; i < FRAME_COUNT; i += step) add(i);
+        return order;
+      }
+
+      let failed = 0;
+      function loadSingleFrame(idx, onDone) {
+        const img = new Image();
+        img.decoding = "async";
+        img.src = FRAME_DATA[idx];
+        const markReady = () => {
+          frames[idx] = img;
+          ready[idx] = true;
+          if (idx === 0 || Math.abs(idx - currentFrame) < 2) { dirty = true; kick(); }
+          if (onDone) onDone();
+        };
+        img.onload = () => {
+          if (typeof img.decode === "function") img.decode().then(markReady, markReady);
+          else markReady();
+        };
+        img.onerror = () => {
+          failed++;
+          if (failed <= 3) console.error("[scroll-animation] frame failed to load:", idx);
+          if (onDone) onDone();
+        };
+      }
+
+      function preloadFrames() {
+        const queue = loadOrder().slice(1);
+        let cursor = 0;
+        const next = () => { if (cursor < queue.length) loadSingleFrame(queue[cursor++], next); };
+        for (let i = 0; i < CONCURRENCY; i++) next();
+      }
+
+      /* ---------- UI: reveal, nav, menu ---------- */
+      const reveals = document.querySelectorAll(".reveal");
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-visible"); io.unobserve(e.target); } });
+        }, { threshold: 0.14 });
+        reveals.forEach((el) => io.observe(el));
+      } else {
+        reveals.forEach((el) => el.classList.add("is-visible"));
+      }
+
+      const navLinks = document.querySelectorAll(".nav-links a");
+      let lastNavId = "";
+      function updateNav() {
+        const pos = window.scrollY + 140;
+        let id = "home";
+        for (const s of sectionTops) if (pos >= s.top) id = s.id;
+        if (id === lastNavId) return;
+        lastNavId = id;
+        navLinks.forEach((l) => l.classList.toggle("active", l.getAttribute("href") === `#${id}`));
+      }
+
+      const menuToggle = document.getElementById("menuToggle");
+      const mobileMenu = document.getElementById("mobileMenu");
+      if (menuToggle && mobileMenu) {
+        menuToggle.addEventListener("click", () => {
+          const open = mobileMenu.classList.toggle("open");
+          menuToggle.setAttribute("aria-expanded", String(open));
+          measure();
+        });
+        mobileMenu.querySelectorAll("a").forEach((l) =>
+          l.addEventListener("click", () => {
+            mobileMenu.classList.remove("open");
+            menuToggle.setAttribute("aria-expanded", "false");
+            measure();
+          })
+        );
+      }
+
+      /* ---------- EVENTS ---------- */
+      window.addEventListener("scroll", () => { dirty = true; kick(); }, { passive: true });
+      window.addEventListener("resize", resize, { passive: true });
+      window.addEventListener("orientationchange", () => setTimeout(resize, 250), { passive: true });
+      if ("ResizeObserver" in window) new ResizeObserver(() => { measure(); kick(); }).observe(document.body);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); kick(); });
+      window.addEventListener("load", () => { measure(); kick(); }, { once: true });
+
+      /* ---------- START ---------- */
+      resize();
+      progress = getProgress();
+      currentFrame = targetFrame = progress * (FRAME_COUNT - 1);
+      const showError = (msg) => {
+        const d = document.createElement("div");
+        d.style.cssText = "position:fixed;left:16px;right:16px;bottom:16px;z-index:99;padding:10px 14px;background:#b91c1c;color:#fff;font:12px/1.4 sans-serif";
+        d.textContent = msg;
+        document.body.appendChild(d);
+      };
+
+      // 1) instant first paint from the inline poster
+      const poster = new Image();
+      poster.onload = () => {
+        if (!ready[0]) { frames[0] = poster; ready[0] = true; dirty = true; kick(); }
+      };
+      poster.src = POSTER;
+
+      // 2) download this device's frame file, then stream frames in
+      const url = new URL(DATA_FILE, document.baseURI).href;
+      const tag = document.createElement("script");
+      tag.src = url;
+      tag.onload = () => {
+        FRAME_DATA = window.__FRAMES__;
+        window.__FRAMES__ = null;
+        loadSingleFrame(0);
+        preloadFrames();
+        kick();
+      };
+      tag.onerror = () => {
+        console.error("[scroll-animation] could not load", url);
+        showError("Scroll animation: could not load " + DATA_FILE + ". Upload it in the same folder as index.html.");
+      };
+      document.head.appendChild(tag);
+      kick();
+    })();
+  </script>
+</body>
+</html>
